@@ -17,6 +17,7 @@ const font = (pkg, file) => {
   return opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
 };
 const BOLD = font('geist-sans', 'geist-sans-latin-600-normal.woff');
+const MONO = font('geist-mono', 'geist-mono-latin-500-normal.woff');
 
 const width = (f, s, size, track = 0) => f.getAdvanceWidth(s, size) + track * (s.length - 1);
 function d(f, s, x, y, size, { anchor = 'start', track = 0 } = {}) {
@@ -245,6 +246,39 @@ const write = (name, svg) => {
 };
 
 write('hero.svg', hero());
+
+/* ------------------------------------------------------------ link pills */
+
+// The brand marks are kept as plain source SVGs next to this script, so building stays offline.
+const ICON = (name) => fs.readFileSync(path.join(HERE, 'icons', `${name}.svg`), 'utf8')
+  .replace(/^[\s\S]*?<svg[^>]*>/, '')
+  .replace(/<\/svg>[\s\S]*$/, '')
+  .replace(/<title>[\s\S]*?<\/title>/g, '');
+
+const ACCENT = '#00d9c0';
+
+// A footer button: the brand mark, then its name in mono, on a dark terminal chip.
+function pill({ icon, label, title }) {
+  const size = 11.5, padL = 12, glyph = 15, gap = 8, padR = 13, h = 32;
+  const w = Math.ceil(padL + glyph + gap + width(MONO, label, size, 0.1) + padR);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}">
+<title>${title}</title>
+<rect x="0.6" y="0.6" width="${w - 1.2}" height="${h - 1.2}" rx="8" fill="#131313" stroke="#333333" stroke-width="1.2"/>
+<g transform="translate(${padL} ${(h - glyph) / 2}) scale(${glyph / 24})" fill="${ACCENT}">${ICON(icon)}</g>
+${text(MONO, label, padL + glyph + gap, h / 2 + 4, size, '#d0d0d0', { track: 0.1 })}
+</svg>`;
+}
+
+const LINKS = [
+  { file: 'portfolio', icon: 'vercel', label: 'portfolio', title: 'Portfolio: aamiralmani.vercel.app' },
+  { file: 'linkedin', icon: 'linkedin', label: 'linkedin', title: 'LinkedIn: aamirali65' },
+  { file: 'x', icon: 'x', label: 'x', title: 'X: aamirali6565' },
+  { file: 'instagram', icon: 'instagram', label: 'instagram', title: 'Instagram: aamir.develop' },
+  { file: 'email', icon: 'gmail', label: 'email', title: 'Email: contact.aamirali65@gmail.com' },
+  { file: 'resume', icon: 'resume', label: 'resume', title: 'Resume, PDF' },
+];
+fs.mkdirSync(path.join(OUT, 'links'), { recursive: true });
+for (const l of LINKS) write(`links/${l.file}.svg`, pill(l));
 
 // A look at one frame, so the shape can be checked without opening a browser.
 if (process.argv.includes('--peek')) {
