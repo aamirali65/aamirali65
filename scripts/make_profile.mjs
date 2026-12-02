@@ -124,11 +124,12 @@ function frameText(lines, cls, style) {
 }
 
 function hero() {
-  const W = 846, H = 378, L = 5, R = 841, TOP = 30;
+  const W = 846, H = 548, L = 5, R = 841, TOP = 30;
   const c = clock(2.6);
   const C = { screen: '#0c0c0c', bar: '#161616', ink: '#ededed', soft: '#a1a1a1', dim: '#6b6b6b', line: '#3a3a3a', accent: '#00d9c0' };
   const mono = (w) => fs.readFileSync(path.join(HERE, 'node_modules', '@fontsource', 'geist-mono', 'files', `geist-mono-latin-${w}-normal.woff2`)).toString('base64');
   const BOX = { x: 24, y: 46, w: 798, h: 248 };
+  const BOX2 = { x: 24, y: 306, w: 798, h: 158 };
   const DIV = 330;
   const show = (at, from = 'translateY(4px)') => c.anim([[at, { o: 0, t: from }, 'cubic-bezier(.2,.8,.2,1)'], [at + 0.22, { o: 1, t: 'none' }]]);
   const t = (x, y, s, fill, size = 13, extra = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}"${extra}>${esc(s)}</text>`;
@@ -173,12 +174,9 @@ function hero() {
     ['Flutter and React, shipped end to end.', 'b'],
     ['Local-first tools that keep data on device.', 'b'],
     [null, 'rule'],
-    ['Stack', 'h'],
-    ['Flutter · Dart · TypeScript · React · Next.js', 's'],
-    ['Node · Django · Laravel · Firebase · Supabase', 's'],
-    [null, 'gap'],
     ['Elsewhere', 'h'],
     ['aamiralmani.vercel.app · github.com/aamirali65', 's'],
+    ['contact.aamirali65@gmail.com', 's'],
   ];
   let y = BOX.y + 34, right = '';
   rows.forEach(([s, kind], i) => {
@@ -190,8 +188,27 @@ function hero() {
     y += kind === 'h' ? 22 : 20;
   });
 
+  // Stack panel: every skill, one category per row, printed like `stack --all`.
+  const SX = BOX.x + 24, VX = SX + 78;
+  const stack = [
+    ['frontend', ['HTML · CSS · TailwindCSS · Bootstrap · JavaScript', 'React.js · Next.js · Angular.js · TypeScript']],
+    ['backend', ['Node.js · Express.js · Laravel · PHP · Django · Java · C++']],
+    ['databases', ['Firebase Firestore · Supabase · PostgreSQL · MySQL · MongoDB']],
+    ['mobile', ['Flutter · Dart']],
+    ['devops', ['Docker · Kubernetes · Git · GitHub']],
+  ];
+  const stackLabel = 'stack';
+  const stackLabelW = stackLabel.length * 13 * 0.6 + 14;
+  let stackRows = '', sy = BOX2.y + 32;
+  stack.flatMap(([key, vals]) => vals.map((v, i) => [i ? '' : key, v])).forEach(([key, v], i) => {
+    stackRows += `<g class="${show(1.6 + i * 0.06)}">${key ? t(SX, sy, key, C.accent, 12.5) : ''}${t(VX, sy, v, C.soft, 12.5)}</g>`;
+    sy += 19.5;
+  });
+  const stackPanel = `<rect x="${BOX2.x}" y="${BOX2.y}" width="${BOX2.w}" height="${BOX2.h}" rx="8" fill="none" stroke="${C.line}" stroke-width="1.2" pathLength="1" class="dr2"/>
+<g class="${show(1.5, 'none')}"><rect x="${BOX2.x + 14}" y="${BOX2.y - 8}" width="${stackLabelW}" height="16" fill="${C.screen}"/>${t(BOX2.x + 21, BOX2.y + 4.5, stackLabel, C.soft, 13)}</g>`;
+
   // Prompt box with the cursor waiting and a suggestion, the way the CLI greets you.
-  const PY = BOX.y + BOX.h + 14, PH = 38;
+  const PY = BOX2.y + BOX2.h + 14, PH = 38;
   const prompt = `<g class="${show(1.9)}"><rect x="${BOX.x}" y="${PY}" width="${BOX.w}" height="${PH}" rx="6" fill="none" stroke="#575757" stroke-width="1.2"/>
 ${t(BOX.x + 14, PY + 24, '>', C.accent, 13.5)}<rect x="${BOX.x + 32}" y="${PY + 12}" width="8.1" height="16" fill="${C.ink}" class="bl"/>
 ${t(BOX.x + 44, PY + 24, 'Try "ship something people use"', C.dim, 13.5)}</g>
@@ -204,12 +221,12 @@ text{font-family:GM,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-we
 .d{fill:#4d4d4d}.m{fill:#9b9b9b}.h{fill:#f4f4f4}
 .f{font-size:${ART.size}px;opacity:0;animation:fr ${ART.loop}s step-end infinite}.f0{opacity:1}
 @keyframes fr{0%{opacity:1}${(100 / ART.frames).toFixed(3)}%{opacity:0}100%{opacity:0}}
-.dr{stroke-dasharray:1;animation:dr .8s cubic-bezier(.65,0,.35,1) 1.05s both}@keyframes dr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.dr{stroke-dasharray:1;animation:dr .8s cubic-bezier(.65,0,.35,1) 1.05s both}.dr2{stroke-dasharray:1;animation:dr .8s cubic-bezier(.65,0,.35,1) 1.5s both}@keyframes dr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .bl{animation:bl 1.05s steps(1) infinite}@keyframes bl{50%{opacity:0}}
 ${c.css()}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.f0{opacity:1}}`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="A terminal window for Aamir Almani, Karachi. About: Flutter and React shipped end to end, local-first tools that keep data on device. Stack: Flutter, Dart, TypeScript, React, Next.js, Node, Django, Laravel, Firebase, Supabase. Links: aamiralmani.vercel.app and github.com/aamirali65.">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="A terminal window for Aamir Almani, Karachi. About: Flutter and React shipped end to end, local-first tools that keep data on device. Frontend: HTML, CSS, TailwindCSS, Bootstrap, JavaScript, React.js, Next.js, Angular.js, TypeScript. Backend: Node.js, Express.js, Laravel, PHP, Django, Java, C++. Databases: Firebase Firestore, Supabase, PostgreSQL, MySQL, MongoDB. Mobile: Flutter, Dart. DevOps: Docker, Kubernetes, Git, GitHub. Links: aamiralmani.vercel.app and github.com/aamirali65.">
 <title>Aamir Almani</title>
 <defs><clipPath id="win"><rect x="${L}" y="0" width="${R - L}" height="${H - 4}" rx="12"/></clipPath></defs>
 <style>${css.replace(/\n/g, '')}</style>
@@ -217,7 +234,7 @@ ${c.css()}
 <g clip-path="url(#win)">
 ${panel}
 <g class="${cube}" style="transform:${land};transform-origin:0 0">${art}</g>
-${titlebar}${left}${right}${prompt}
+${titlebar}${left}${right}${stackPanel}${stackRows}${prompt}
 </g>
 </svg>`;
 }
