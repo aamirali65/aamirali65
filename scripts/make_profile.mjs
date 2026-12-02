@@ -16,7 +16,6 @@ const font = (pkg, file) => {
   const b = fs.readFileSync(path.join(HERE, 'node_modules', '@fontsource', pkg, 'files', file));
   return opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
 };
-const SANS = font('geist-sans', 'geist-sans-latin-500-normal.woff');
 const BOLD = font('geist-sans', 'geist-sans-latin-600-normal.woff');
 
 const width = (f, s, size, track = 0) => f.getAdvanceWidth(s, size) + track * (s.length - 1);
